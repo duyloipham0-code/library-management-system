@@ -1,4 +1,4 @@
-﻿let tab = 'cat';
+let tab = 'cat';
 let cart = [];
 let db = { books: [], readers: [], loans: [] };
 let stats = null;
@@ -227,8 +227,15 @@ function openAuthModal(mode = 'login') {
 }
 
 function openBookModal(book = null) {
+  const nextBookId = 'S' + String(
+    db.books.reduce((max, b) => {
+      const m = String(b.id || '').match(/^S(\d+)$/);
+      return m ? Math.max(max, Number(m[1])) : max;
+    }, 0) + 1
+  ).padStart(3, '0');
+
   const bId = el('input', {
-    value: book ? book.id : 'S' + String(db.books.length + 1).padStart(3, '0'),
+    value: book ? book.id : nextBookId,
     ...(book ? { readonly: 'true' } : {})
   });
   const bStock = el('input', { type: 'number', value: book ? book.stock : 10, min: '0' });
@@ -468,7 +475,7 @@ function render() {
   root.appendChild(el('header', { class: 'top' }, [
     el('div', { class: 'brand' }, [
       el('img', {
-        src: '/images/LogoTLU.png',
+        src: '/images/logoTLU.png',
         alt: 'Logo TLU',
         style: 'height:42px;width:auto;object-fit:contain;border-radius:6px;background:#fff;padding:2px;'
       }),
@@ -498,23 +505,14 @@ function render() {
 
   // TAB 1: KHO SÁCH
   if (tab === 'cat') {
-       wrap.appendChild(el('section', {
-      class: 'hero',
-      style: 'display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:20px;flex-wrap:nowrap;'
-    }, [
+    wrap.appendChild(el('section', { class: 'hero' }, [
       el('div', { style: 'flex:1;min-width:0;' }, [
         el('div', { text: 'MỘT TRANG SÁCH MỞ, MỖI NGÀY', style: 'font-size:12px;letter-spacing:1.8px;opacity:.85' }),
         el('h1', { text: 'Tri thức của những hành trình học thuật.' }),
         el('p', { text: 'Tra cứu giáo trình và lập phiếu mượn trực tuyến nhanh chóng.', style: 'opacity:.9' })
       ]),
-      el('div', {
-        class: 'hero-art',
-        style: 'display:flex;align-items:center;justify-content:center;flex-shrink:0;'
-      }, [
-        el('div', {
-          class: 'book-stack',
-          style: 'width:90px;height:90px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;padding:12px;box-shadow:0 8px 20px rgba(0,0,0,0.18);'
-        }, [
+      el('div', { class: 'hero-art' }, [
+        el('div', { class: 'book-stack' }, [
           el('img', {
             src: '/images/logoTLU.png',
             alt: 'Logo TLU',
@@ -523,7 +521,6 @@ function render() {
         ])
       ])
     ]));
-
 
     const cardsContainer = el('div', { id: 'booksGrid' }, [
       buildBookCards(window.CatalogModule.filterBooks(db.books, cat, q))
