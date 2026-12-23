@@ -1,4 +1,4 @@
-﻿const http = require('node:http');
+const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -10,6 +10,14 @@ const PORT = process.env.PORT || 3000;
 
 function hashPassword(pass) {
   return crypto.createHash('sha256').update('TLU_LIB_' + pass).digest('hex');
+}
+
+function nextReaderId(readers) {
+  const maxNum = readers.reduce((max, r) => {
+    const m = String(r.id || '').match(/^DG(\d+)$/);
+    return m ? Math.max(max, Number(m[1])) : max;
+  }, 0);
+  return 'DG' + String(maxNum + 1).padStart(2, '0');
 }
 
 const DEFAULT_DB = {
@@ -66,7 +74,9 @@ http.createServer((req, res) => {
 
   if (urlPath === '/api' && req.method === 'GET') {
     save();
-    return sendJSON(res, 200, db);
+    // Ẩn passHash/pass khi trả danh sách độc giả về client
+    const safeReaders = db.readers.map(({ pass, passHash, ...rest }) => rest);
+    return sendJSON(res, 200, { ...db, readers: safeReaders });
   }
 
   if (urlPath === '/api/stats' && req.method === 'GET') {
@@ -96,7 +106,7 @@ http.createServer((req, res) => {
       if (urlPath === '/api/login') {
         const email = String(p.email || '').trim().toLowerCase();
         const pass = String(p.pass || '');
-        if (email === 'admin@thuvien.local' && pass === '12345678') {
+        if ((email === 'admin@thuvien.local' && pass === '12345678') || (email === 'thuthu@tlu.edu.vn' && pass === '123456')) {
           return sendJSON(res, 200, { role: 'admin', user: { name: 'Thủ thư Admin', code: 'ADMIN' } });
         }
         const u = db.readers.find(x =>
@@ -121,7 +131,7 @@ http.createServer((req, res) => {
           return sendJSON(res, 400, { err: 'Mã SV hoặc Email đã tồn tại.' });
         }
         const u = {
-          id: 'DG' + String(db.readers.length + 1).padStart(2, '0'),
+          id: nextReaderId(db.readers),
           code,
           name: p.name.trim(),
           faculty: p.faculty || 'Khoa CNTT',
@@ -249,7 +259,7 @@ http.createServer((req, res) => {
           return sendJSON(res, 400, { err: 'Mã SV hoặc Email đã tồn tại.' });
         }
         db.readers.push({
-          id: 'DG' + String(db.readers.length + 1).padStart(2, '0'),
+          id: nextReaderId(db.readers),
           code,
           name: p.name.trim(),
           faculty: p.faculty || 'Khoa CNTT',
