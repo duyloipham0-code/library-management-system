@@ -1,61 +1,61 @@
-# Thư Viện Số TLU – Hệ thống quản lý mượn trả sách
+# Hệ thống Quản lý Thư viện Số TLU (Library Management System)
 
-## 1. Yêu cầu
-- Node.js 18 trở lên (riêng phần chạy truy vấn SQL cần 22.5 trở lên). Tải bản LTS tại https://nodejs.org
-- Trình duyệt Chrome, Edge hoặc Firefox.
-- **Không cần cài thư viện nào** (không cần `npm install`): dự án chỉ dùng module có sẵn của Node.js.
+Ứng dụng web hỗ trợ độc giả tra cứu tài liệu, đăng ký mượn sách trực tuyến qua mã QR và giúp thủ thư quản lý kho sách, lập phiếu mượn, xử lý trả sách, tính phí phạt quá hạn tự động.
 
-Kiểm tra: `node -v`
+## 1. Thông tin nhóm thực hiện
+* **Học phần:** Công nghệ phần mềm
+* **Quy trình quản lý:** Agile / Scrum (quản lý Backlog & Sprint trên Jira)
 
-## 2. Cấu hình
-| Biến môi trường | Mặc định | Ý nghĩa |
-|---|---|---|
-| `PORT` | `3000` | Cổng chạy website |
-| `ADMIN_EMAIL` | `admin@thuvien.local` | Email quản trị (viết thường) |
-| `ADMIN_PASSWORD` | `12345678` | Mật khẩu quản trị (mật khẩu demo, nên đổi) |
+| STT | Họ và tên | Tài khoản GitHub | Vai trò Scrum | Nhánh phụ trách |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | Phạm Duy Lợi (Nhóm trưởng) | `duyloipham0-code` | Scrum Master / Lead | `feature/tv1-docs-config` |
+| 2 | Vũ Thùy Dung | `thuyydungg0109-hue` | Product Owner / BA | `feature/tv2-ba-backlog` |
+| 3 | Trần Hồng Ngọc | `hngoc2411` | Frontend & UI Developer | `feature/tv3-frontend-ui` |
+| 4 | Lục Thị Chinh | `lucthitrinh2107-web` | Backend & DB Developer | `feature/tv4-backend-db` |
 
-PowerShell: `$env:PORT=4000; $env:ADMIN_PASSWORD="MatKhauMoi123"; node server.js`
+## 2. Cấu trúc thư mục dự án
 
-macOS/Linux: `PORT=4000 ADMIN_PASSWORD=MatKhauMoi123 node server.js`
+    library-management-system/
+    ├── css/
+    │   └── style.css          # Định dạng giao diện, Responsive, Light/Dark Mode
+    ├── database/
+    │   └── schema.sql         # Kịch bản thiết kế CSDL quan hệ (9 bảng & ràng buộc)
+    ├── images/                # Tài nguyên hình ảnh, logo, ảnh bìa sách
+    ├── js/
+    │   ├── accounts.js        # Quản lý tài khoản độc giả & thủ thư
+    │   ├── app.js             # Điều hướng chính & khởi tạo hệ thống
+    │   ├── catalog.js         # Tra cứu, tìm kiếm & lọc danh mục sách
+    │   ├── invoice.js         # Xử lý phiếu mượn, trả sách & cập nhật tồn kho
+    │   ├── pricing.js         # Tính phí phạt quá hạn (5.000đ/ngày)
+    │   ├── qr.js              # Tạo & đọc mã QR phiếu mượn
+    │   └── validation.js      # Kiểm tra dữ liệu đầu vào & quy tắc nghiệp vụ
+    ├── index.html             # Giao diện ứng dụng chính
+    ├── server.js              # Máy chủ Node.js phục vụ API và lưu trữ dữ liệu
+    ├── library-db.json        # Cơ sở dữ liệu JSON lưu trữ trạng thái thực tế
+    └── README.md              # Tài liệu hướng dẫn cài đặt và vận hành
 
-## 3. Cơ sở dữ liệu
-- Dữ liệu thật: `database/library-db.json`, không cần cài hệ quản trị CSDL. Nếu tệp chưa có, server tự tạo dữ liệu mẫu.
-- Lần chạy đầu, mật khẩu lưu dạng chữ thường (dữ liệu cũ) được tự chuyển sang dạng băm. Nên sao lưu tệp trước.
-- `database/schema.sql`: mô hình quan hệ; `database/queries.sql`: các truy vấn mẫu.
-- Tạo bản SQLite và chạy truy vấn: `node --experimental-sqlite database/import-json.js`
-  (tạo `database/library.sqlite`; đây là bản sao để truy vấn, website không đọc tệp này).
+### Vai trò của các thành phần chính
+* **`css/`**: Chứa tệp `style.css` quy định bố cục giao diện, bảng màu, hiển thị đa thiết bị (Responsive) và chế độ Sáng/Tối (Light/Dark Mode).
+* **`database/`**: Chứa tệp `schema.sql` mô tả cấu trúc 9 bảng dữ liệu quan hệ, khóa chính, khóa ngoại và các ràng buộc kiểm tra nghiệp vụ.
+* **`images/`**: Lưu trữ toàn bộ hình ảnh minh họa, logo hệ thống và ảnh bìa các đầu sách.
+* **`js/`**: Thư mục chứa mã nguồn xử lý logic phía client, được tách thành từng mô-đun độc lập (`accounts`, `app`, `catalog`, `invoice`, `pricing`, `qr`, `validation`).
+* **`index.html`**: Trang giao diện gốc của ứng dụng web.
+* **`server.js` & `library-db.json`**: Máy chủ Node.js cục bộ và tệp lưu trữ dữ liệu trạng thái thực tế của thư viện.
 
-## 4. Chạy website
-```
-cd QUAN-LY-THU-VIEN-CNPM
-node server.js
-```
-Mở http://127.0.0.1:3000 (server chỉ nhận kết nối từ chính máy đang chạy). Dừng: `Ctrl + C`.
+## 3. Hướng dẫn cài đặt và chạy chương trình
 
-| Vai trò | Email | Mật khẩu |
-|---|---|---|
-| Thủ thư | admin@thuvien.local | 12345678 |
-| Sinh viên | duyloipham0@gmail.com | 12345678 |
+### Cách 1: Chạy trực tiếp bằng Node.js (Khuyên dùng – Lưu dữ liệu tự động)
+1. Cài đặt **Node.js** (phiên bản v18 trở lên).
+2. Mở Terminal / PowerShell tại thư mục gốc của dự án và chạy lệnh:
 
-## 5. Kiểm thử
-`node tests/test-backend.js` – chạy TC09–TC16 trên bản sao tạm, không đụng dữ liệu thật (cần cổng 3999 trống).
+       node server.js
 
-## 6. Kịch bản demo
-1. Đăng nhập sinh viên, chọn sách, lập phiếu: tồn kho giảm.
-2. Đăng xuất, đăng nhập thủ thư, mở "Phiếu mượn trả": phiếu quá hạn hiện tiền phạt.
-3. Thu phạt, rồi "Trả sách": tồn kho tăng lại.
-4. Mở "Quản lý & Thống kê".
+3. Mở trình duyệt và truy cập địa chỉ: `http://localhost:3000`
 
-Lưu ý: độc giả đang có phiếu quá hạn không được mượn thêm.
+### Cách 2: Chạy nhanh bằng Live Server (Xem giao diện tĩnh)
+1. Mở thư mục dự án bằng **Visual Studio Code**.
+2. Cài đặt tiện ích **Live Server** -> chuột phải vào `index.html` -> chọn **Open with Live Server**.
 
-## 7. API
-| Phương thức | Đường dẫn | Quyền |
-|---|---|---|
-| GET | `/api` | Khách: chỉ sách; độc giả: dữ liệu của mình; thủ thư: tất cả |
-| GET | `/api/stats` | Thủ thư |
-| POST | `/api/login`, `/api/register`, `/api/logout` | Công khai |
-| POST | `/api/borrow` | Đã đăng nhập |
-| POST | `/api/act` (`fine`, `ret`, `renew`, `can`) | Thủ thư |
-| POST | `/api/book`, `/api/book/del`, `/api/reader`, `/api/reader/del` | Thủ thư |
-
-Sau đăng nhập, gửi header `Authorization: Bearer <token>`. Phiên hết hạn sau 8 giờ hoặc khi server khởi động lại.
+## 4. Tài khoản Demo hệ thống
+* **Thủ thư (Admin):** `thuthu@tlu.edu.vn` / `123456`
+* **Độc giả (Sinh viên):** `sinhvien@tlu.edu.vn` / `123456`
